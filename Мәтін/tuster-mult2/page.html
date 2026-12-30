@@ -64,4 +64,7 @@ function frame(i,t,m=0,o={}){const s=SC[i],sub=o.sub,wT=t-(o.wt??0),pops=o.pops|
  ${o.cover?`<g text-anchor="middle" font-weight="900" stroke="#fff" stroke-width="36" stroke-linejoin="round" paint-order="stroke"><text x="540" y="330" font-size="180">${[...'ТҮСТЕРДІ'].map((c,k)=>`<tspan fill="${['#f0383f','#ff9b2f','#ffb700','#3fae4a','#2f8df5','#9a62d8','#ff6f91','#f0383f'][k]}">${c}</tspan>`).join('')}</text><text x="540" y="480" font-size="126" fill="#46302a">үйренеміз!</text></g>`:''}
  ${sub?`<g transform="translate(540 1620) scale(${1+Math.exp(-sub.t*9)*-.12})"><rect x="-470" y="-72" width="940" height="144" rx="60" fill="#fff" opacity=".96"/><text text-anchor="middle" y="24" font-size="68" font-weight="700" fill="#46302a">${sub.text}</text></g>`:''}
  ${o.iris!=null&&o.iris<1?`<path fill="#ff9ec2" fill-rule="evenodd" d="M0 0H1080V1920H0Z M${540-o.iris*1120} 960a${o.iris*1120} ${o.iris*1120} 0 1 0 ${o.iris*2240} 0a${o.iris*1120} ${o.iris*1120} 0 1 0 ${-o.iris*2240} 0Z"/>`:''}</svg>`}
+let T;function at(k){const x=k/30,n=T.scenes.length;let i=T.scenes.findLastIndex(s=>x>=s.t0-1e-3),s=T.scenes[i],t=x-s.t0,l=s.lines.findLast(l=>t>=l.start-.05),ease=v=>v*v*(3-2*v);
+ let ir=i?Math.min(1,t/.4):1;ir=Math.min(ir,Math.max(0,i<n-1?(s.dur-t)/.35:(s.dur-t-.1)/.6));
+ frame(i,t,Math.min(1,T.env[k]||0),{wt:s.wt,pops:s.pops,found:s.found,hop:s.hop,sub:l&&{text:l.text,t:t-l.start+.05},iris:ease(ir)})}
 </script>

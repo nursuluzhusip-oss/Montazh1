@@ -30,7 +30,7 @@ function girl(o){let {t,m=0,L,R,tilt=0,lx=0,ly=0,sq=0,happy}=o,b=S(t*2.6)*5,bl=(
  <ellipse cx="-124" cy="58" rx="34" ry="22" fill="#ff8f8f" opacity=".5"/><ellipse cx="124" cy="58" rx="34" ry="22" fill="#ff8f8f" opacity=".5"/><path d="M-9 36Q0 46 9 36" stroke="#dd9470" stroke-width="7" stroke-linecap="round" fill="none"/>
  ${m>.08?`<path d="M-42 72Q0 82 42 72Q${36} ${88+m*52} 0 ${88+m*52}Q-36 ${88+m*52}-42 72Z" fill="#a5303c"/><ellipse cy="${80+m*42}" rx="19" ry="${7+m*5}" fill="#ff8d92"/>`:`<path d="M-42 74Q0 112 42 74" stroke="#a5303c" stroke-width="9" stroke-linecap="round" fill="none"/>`}
  </g>${arm(-98,L,-24)}${arm(98,R,24)}</g>`}
-function frame(i,t,m=0){const s=SC[i];let mid='',top='',x=540,gy=1420,g={t,m,L:[-168,-205],R:[168,-205]};
+function frame(i,t,m=0,o={}){const s=SC[i],wt=o.wt??0,wT=t-wt,sub=o.sub;let mid='',top='',x=540,gy=1420,g={t,m,L:[-168,-205],R:[168,-205]};
  const e=Math.min(1,t/.7),pop=1+Math.exp(-t*5)*S(t*14)*.25;
  if(i==0){g.R=[228+S(t*8)*28,-505];g.tilt=4}
  if(i==1){x=600;g.L=[-215,-300];g.lx=-.7;g.ly=.4;g.tilt=-4;mid=tree(215,1190,1.12,1);top=`<g transform="translate(${x-262} ${gy-350+S(t*2.6)*5}) scale(${1.05*pop}) rotate(${S(t*3)*4})">${apple()}</g>`}
@@ -38,14 +38,20 @@ function frame(i,t,m=0){const s=SC[i];let mid='',top='',x=540,gy=1420,g={t,m,L:[
  if(i==3){x=480;g.R=[215,-430];g.lx=.7;g.ly=-1;g.tilt=6;let bx=800+S(t*1.4)*18,by=690+S(t*1.9)*16;mid=`<path d="M${bx} ${by+165}Q${bx+30} ${by+260} ${x+215} ${gy-430}" stroke="#fff" stroke-width="6" fill="none"/><g transform="translate(${bx} ${by}) scale(1.25)">${balloon(t)}</g>`}
  if(i==4){g.R=[232+S(t*8)*28,-505];g.happy=1;mid=`<g fill="none" stroke-width="34" opacity=".85">${['#f0383f','#ff9b2f','#ffd12e','#5cc45a','#2f8df5','#9a62d8'].map((c,k)=>`<circle cx="540" cy="1080" r="${600-k*34}" stroke="${c}"/>`).join('')}</g>`;
   top=`<g transform="translate(180 ${gy-60}) scale(.95)">${apple()}</g><g transform="translate(905 ${gy+15}) scale(1)">${duck(t)}</g><path d="M905 960Q925 1080 890 1240" stroke="#fff" stroke-width="5" fill="none"/><g transform="translate(905 ${835+S(t*2)*12})">${balloon(t)}</g>`}
- const w=s.word,ws=w?1+Math.exp(-t*5)*S(t*14)*.2:1;
- const dy=i==4?-70:0;
+ const w=wT>=0?s.word:'',ws=w?Math.min(1,wT/.14)*(1+Math.exp(-wT*5)*S(wT*14)*.25):1;
+ const hop=o.hop!=null&&t>o.hop&&t<o.hop+1.2?-Math.abs(S((t-o.hop)/.6*Math.PI))*55:0;
  root.innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#6cc9f7"/><stop offset="1" stop-color="#e2f7ff"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#93dc6c"/><stop offset="1" stop-color="#55b553"/></linearGradient></defs>
- <rect width="1080" height="1200" fill="url(#a)"/><g transform="translate(940 180)"><g transform="rotate(${t*9})" stroke="#ffd84d" stroke-width="15" stroke-linecap="round">${[...Array(12)].map((_,k)=>`<path d="M0-118V-148" transform="rotate(${k*30})"/>`).join('')}</g><circle r="92" fill="#ffd84d"/></g>
+ <rect width="1080" height="1200" fill="url(#a)"/><g transform="translate(940 180)" opacity="${o.cover?0:1}"><g transform="rotate(${t*9})" stroke="#ffd84d" stroke-width="15" stroke-linecap="round">${[...Array(12)].map((_,k)=>`<path d="M0-118V-148" transform="rotate(${k*30})"/>`).join('')}</g><circle r="92" fill="#ffd84d"/></g>
  ${cloud(190+t*9,350,1)}${cloud(760+t*6,470,.7)}${i==4?mid:''}
  <path d="M0 1130Q270 960 560 1100T1080 1040V1920H0Z" fill="#a9e58a"/>${i==1?'':tree(110,1160,.55)+tree(1000,1130,.5)}<path d="M0 1220Q400 1110 1080 1200V1920H0Z" fill="url(#h)"/>
- ${i==4?'':mid}${flower(70,1330,'#fff',t)}${flower(1010,1300,'#ff9ec2',t)}${flower(930,1500,'#fff',t)}${flower(150,1510,'#ffb46b',t)}
- <g transform="translate(${x} ${gy}) scale(1.08)">${girl(g)}</g>${top}
- ${w?`<g transform="translate(420 250) scale(${ws})"><text text-anchor="middle" font-size="142" font-weight="900" fill="${s.col}" stroke="#fff" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${w}</text></g>`:i==0?`<text x="450" y="235" text-anchor="middle" font-size="112" font-weight="900" fill="#ff6f91" stroke="#fff" stroke-width="28" stroke-linejoin="round" paint-order="stroke">ТҮСТЕР</text>`:''}
- <rect x="70" y="1545" width="940" height="186" rx="54" fill="#fff" opacity=".96"/><text text-anchor="middle" font-size="58" font-weight="700" fill="#46302a"><tspan x="540" y="1620">${s.sub[0]}</tspan><tspan x="540" y="1694">${s.sub[1]}</tspan></text></svg>`}
+ ${i==4?'':mid}${flower(70,1330,'#fff',t)}${flower(1010,1300,'#ff9ec2',t)}${i==4||i==2?'':flower(930,1500,'#fff',t)}${i==4?'':flower(150,1510,'#ffb46b',t)}
+ <g transform="translate(${x} ${gy+hop}) scale(1.08)">${girl(g)}</g>${top}
+ ${w?`<g transform="translate(420 250) scale(${ws})"><text text-anchor="middle" font-size="142" font-weight="900" fill="${s.col}" stroke="#fff" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${w}</text></g>`:i==0&&!o.cover?`<text x="450" y="235" text-anchor="middle" font-size="112" font-weight="900" fill="#ff6f91" stroke="#fff" stroke-width="28" stroke-linejoin="round" paint-order="stroke">ТҮСТЕР</text>`:''}
+ ${o.cover?`<g text-anchor="middle" font-weight="900" stroke="#fff" stroke-width="36" stroke-linejoin="round" paint-order="stroke"><text x="540" y="330" font-size="180">${[...'ТҮСТЕРДІ'].map((c,k)=>`<tspan fill="${['#f0383f','#ff9b2f','#ffb700','#3fae4a','#2f8df5','#9a62d8','#ff6f91','#f0383f'][k]}">${c}</tspan>`).join('')}</text><text x="540" y="480" font-size="126" fill="#46302a">үйренеміз!</text></g>`:''}
+ ${sub?`<g transform="translate(540 1620) scale(${1+Math.exp(-sub.t*9)*-.12})"><rect x="-470" y="-72" width="940" height="144" rx="60" fill="#fff" opacity=".96"/><text text-anchor="middle" y="24" font-size="68" font-weight="700" fill="#46302a">${sub.text}</text></g>`:''}
+ ${o.iris!=null&&o.iris<1?`<path fill="#ff9ec2" fill-rule="evenodd" d="M0 0H1080V1920H0Z M${540-o.iris*1120} 960a${o.iris*1120} ${o.iris*1120} 0 1 0 ${o.iris*2240} 0a${o.iris*1120} ${o.iris*1120} 0 1 0 ${-o.iris*2240} 0Z"/>`:''}</svg>`}
+let T;function at(k){const x=k/30;let i=T.scenes.findLastIndex(s=>x>=s.t0-1e-3),s=T.scenes[i],t=x-s.t0,L=s.lines,l=L.findLast(l=>t>=l.start-.05);
+ const ci=[0,2,1,1,0][i],ease=v=>v*v*(3-2*v);
+ let ir=i?Math.min(1,t/.4):1;if(i<4)ir=Math.min(ir,Math.max(0,(s.dur-t)/.35));else ir=Math.min(ir,Math.max(0,(s.dur-t-.1)/.6));
+ frame(i,t,Math.min(1,(T.env[k]||0)),{wt:L[ci].start,sub:l&&{text:l.text,t:t-l.start+.05},iris:ease(ir),hop:i==4?L[1].start:i==1?L[2].start:null})}
 </script>

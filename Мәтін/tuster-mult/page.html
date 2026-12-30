@@ -1,0 +1,51 @@
+<!DOCTYPE html><meta charset=utf-8><style>@font-face{font-family:R;src:url(Rubik.ttf);font-weight:300 900}*{margin:0}body{width:1080px;height:1920px;overflow:hidden}svg{display:block;font-family:R}</style><div id=root></div>
+<script>
+// frame(scene, t seconds, mouth 0..1) draws one full picture; same code is used for storyboard and video
+const S=Math.sin,ol='#5a3426';
+const SC=[
+ {sub:['Сәлем, достар!','Бүгін түстерді үйренеміз!']},
+ {word:'ҚЫЗЫЛ',col:'#f0383f',sub:['Мынау — алма. Алма','қандай түсті? Қызыл!']},
+ {word:'САРЫ',col:'#ffc21a',sub:['Қарашы, балапан!','Балапан сап-сары!']},
+ {word:'КӨК',col:'#2f8df5',sub:['Ал мынау — шар.','Шар көк түсті!']},
+ {sub:['Қызыл, сары, көк! Жарайсың!','Келесіде кездескенше!']}];
+const cloud=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".95"><ellipse rx="120" ry="42"/><circle cx="-45" cy="-30" r="48"/><circle cx="30" cy="-45" r="62"/></g>`;
+const flower=(x,y,c,t)=>`<g transform="translate(${x} ${y}) rotate(${S(t*1.6+x)*6})"><path d="M0 0V-46" stroke="#3f9a46" stroke-width="7" stroke-linecap="round"/><g transform="translate(0 -56)">${[0,72,144,216,288].map(a=>`<circle r="13" cx="0" cy="-16" fill="${c}" transform="rotate(${a})"/>`).join('')}<circle r="10" fill="#ffd84d"/></g></g>`;
+const tree=(x,y,s,ap)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-38 0Q-22-160-30-330H30Q22-160 42 0Z" fill="#a8703f"/><g fill="#4fb457"><circle cx="-120" cy="-400" r="130"/><circle cx="120" cy="-400" r="135"/><circle cy="-520" r="165"/></g><g fill="#6bcb6b"><circle cx="-90" cy="-440" r="85"/><circle cx="60" cy="-560" r="95"/></g>${ap?[[-130,-370],[90,-370],[-20,-480],[140,-460],[-90,-540],[50,-600]].map(p=>`<g transform="translate(${p}) scale(.3)">${apple()}</g>`).join(''):''}</g>`;
+const apple=()=>`<path d="M0-62C-40-95-108-70-104 8C-100 78-48 112 0 90C48 112 100 78 104 8C108-70 40-95 0-62Z" fill="#f0383f"/><path d="M-68-28C-84 0-78 34-64 52" stroke="#ff9a98" stroke-width="17" stroke-linecap="round" fill="none"/><path d="M0-58Q-4-95 14-120" stroke="#7a4a26" stroke-width="13" stroke-linecap="round" fill="none"/><path d="M10-92Q52-140 92-108Q56-70 10-92Z" fill="#58b84e"/>`;
+const balloon=(t)=>`<path d="M-15 142L0 122L15 142Z" fill="#1f72d0"/><ellipse rx="112" ry="130" fill="#2f8df5"/><path d="M-66-40Q-60-84-24-98" stroke="#a9d3ff" stroke-width="18" stroke-linecap="round" fill="none"/>`;
+const duck=(t)=>{let w=S(t*9);return `<g transform="translate(0 ${-Math.abs(w)*7}) rotate(${w*4})"><path d="M-22 0v26m-14 0h26M22 0v26m-14 0h26" transform="translate(0 -12)" stroke="#f48b20" stroke-width="10" stroke-linecap="round"/><ellipse cy="-66" rx="86" ry="66" fill="#ffd12e"/><circle cx="-40" cy="-156" r="60" fill="#ffd93f"/><path d="M-52-212q4-28 20-24M-38-212q14-22 26-10" stroke="#ffb700" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M-94-160L-132-146L-92-134Z" fill="#f48b20"/><circle cx="-58" cy="-166" r="10" fill="#33211b"/><circle cx="-61" cy="-170" r="3.5" fill="#fff"/><circle cx="-34" cy="-140" r="12" fill="#ff9d5c" opacity=".6"/><path d="M0-84Q58-100 66-52Q30-26 0-84Z" fill="#ffb91f" transform="rotate(${w*8} 10 -70)"/></g>`};
+function girl(o){let {t,m=0,L,R,tilt=0,lx=0,ly=0,sq=0,happy}=o,b=S(t*2.6)*5,bl=(t%3.4)>3.25?.1:1;
+ const arm=(sx,h,k)=>{let mx=(sx+h[0])/2+k,my=(-345+h[1])/2+26;return `<path d="M${sx}-345Q${mx} ${my} ${h[0]} ${h[1]}" stroke="#f9c9a8" stroke-width="42" stroke-linecap="round" fill="none"/><path d="M${sx}-345Q${sx+(mx-sx)*.5} ${-345+(my+345)*.5} ${sx+(h[0]-sx)*.32} ${-345+(h[1]+345)*.32}" stroke="#fff4e4" stroke-width="60" stroke-linecap="round" fill="none"/><circle cx="${h[0]}" cy="${h[1]}" r="30" fill="#f9c9a8"/>`};
+ const eye=x=>happy?`<path d="M${x-27} -5Q${x}-42 ${x+27}-5" stroke="#3a231c" stroke-width="11" stroke-linecap="round" fill="none"/>`:`<g transform="translate(${x} -8) scale(1 ${bl})"><ellipse rx="29" ry="37" fill="#fff"/><ellipse cx="${lx*8}" cy="${ly*8}" rx="24" ry="31" fill="#55301f"/><ellipse cx="${lx*10}" cy="${ly*10+3}" rx="14" ry="19" fill="#22120d"/><circle cx="${lx*8+8}" cy="${ly*8-13}" r="9" fill="#fff"/><circle cx="${lx*8-8}" cy="${ly*8+12}" r="4.5" fill="#fff"/><path d="M-30-16Q0-54 30-16" stroke="#3a231c" stroke-width="8" stroke-linecap="round" fill="none"/></g>`;
+ return `<ellipse cy="6" rx="165" ry="24" fill="#2b7a35" opacity=".35"/><g transform="translate(0 ${sq*30})">
+ ${[-52,52].map(x=>`<path d="M${x}-150V-34" stroke="#f3a3b7" stroke-width="74"/><path d="M${x}-54V-26" stroke="#fff" stroke-width="56"/><ellipse cx="${x*1.12}" cy="${-14-sq*30}" rx="52" ry="27" fill="#fffaf0"/>`).join('')}
+ <g transform="translate(0 ${b*.5})"><path d="M-98-380Q0-430 98-380L126-150Q0-108-126-150Z" fill="#fff4e4"/><path d="M-72-318H72L88-300L128-146Q0-100-128-146L-88-300Z" fill="#f6b3c4"/><path d="M-62-310L-74-398M62-310L74-398" stroke="#f6b3c4" stroke-width="25"/><circle cx="-60" cy="-306" r="10" fill="#fff"/><circle cx="60" cy="-306" r="10" fill="#fff"/><path d="M0-222C-15-246-44-232-36-208C-30-192-12-182 0-172C12-182 30-192 36-208C44-232 15-246 0-222Z" fill="#ef7f9b"/></g>
+ <g transform="translate(0 ${-585+b}) rotate(${tilt+S(t*1.7)*1.5} 0 150)">
+ <path d="M-214 10C-240-150-130-236 0-236S240-150 214 10C222 80 196 130 160 142H-160C-196 130-222 80-214 10Z" fill="#4a2a20"/>
+ <circle cx="-194" cy="24" r="36" fill="#f5bd9b"/><circle cx="194" cy="24" r="36" fill="#f5bd9b"/>
+ <path d="M-190-20C-190-150-100-190 0-190S190-150 190-20C190 105 105 168 0 168S-190 105-190-20Z" fill="#fcd3b4"/>
+ <path d="M-196-20C-206-150-110-214 0-214S206-150 196-20C176-70 158-92 132-104C96-78 46-84 14-112C-24-74-96-66-134-92C-164-78-182-50-196-20Z" fill="#4a2a20"/>
+ <path d="M-206-88Q0-232 206-88L200-132Q0-282-200-132Z" fill="#fff0cf"/><g transform="translate(40 -196) rotate(8)"><path d="M0 0C-40-78-128-72-122-6C-118 46-44 40 0 0ZM0 0C40-78 128-72 122-6C118 46 44 40 0 0Z" fill="#ffe9b8" stroke="#eccb8a" stroke-width="5"/><circle r="27" fill="#ffdf9c" stroke="#eccb8a" stroke-width="5"/></g>
+ ${eye(-78)}${eye(78)}<path d="M-108-66Q-80-82-52-68M52-68Q80-82 108-66" stroke="#4a2a20" stroke-width="8" stroke-linecap="round" fill="none"/>
+ <ellipse cx="-124" cy="58" rx="34" ry="22" fill="#ff8f8f" opacity=".5"/><ellipse cx="124" cy="58" rx="34" ry="22" fill="#ff8f8f" opacity=".5"/><path d="M-9 36Q0 46 9 36" stroke="#dd9470" stroke-width="7" stroke-linecap="round" fill="none"/>
+ ${m>.08?`<path d="M-42 72Q0 82 42 72Q${36} ${88+m*52} 0 ${88+m*52}Q-36 ${88+m*52}-42 72Z" fill="#a5303c"/><ellipse cy="${80+m*42}" rx="19" ry="${7+m*5}" fill="#ff8d92"/>`:`<path d="M-42 74Q0 112 42 74" stroke="#a5303c" stroke-width="9" stroke-linecap="round" fill="none"/>`}
+ </g>${arm(-98,L,-24)}${arm(98,R,24)}</g>`}
+function frame(i,t,m=0){const s=SC[i];let mid='',top='',x=540,gy=1420,g={t,m,L:[-168,-205],R:[168,-205]};
+ const e=Math.min(1,t/.7),pop=1+Math.exp(-t*5)*S(t*14)*.25;
+ if(i==0){g.R=[228+S(t*8)*28,-505];g.tilt=4}
+ if(i==1){x=600;g.L=[-215,-300];g.lx=-.7;g.ly=.4;g.tilt=-4;mid=tree(215,1190,1.12,1);top=`<g transform="translate(${x-262} ${gy-350+S(t*2.6)*5}) scale(${1.05*pop}) rotate(${S(t*3)*4})">${apple()}</g>`}
+ if(i==2){x=380;g.lx=.8;g.ly=.9;g.tilt=9;g.sq=1;g.L=[-120,-250];g.R=[225,-245];top=`<g transform="translate(${1180-e*(2-e)*375} ${gy+12}) scale(1.35)">${duck(t)}</g>`}
+ if(i==3){x=480;g.R=[215,-430];g.lx=.7;g.ly=-1;g.tilt=6;let bx=800+S(t*1.4)*18,by=690+S(t*1.9)*16;mid=`<path d="M${bx} ${by+165}Q${bx+30} ${by+260} ${x+215} ${gy-430}" stroke="#fff" stroke-width="6" fill="none"/><g transform="translate(${bx} ${by}) scale(1.25)">${balloon(t)}</g>`}
+ if(i==4){g.R=[232+S(t*8)*28,-505];g.happy=1;mid=`<g fill="none" stroke-width="34" opacity=".85">${['#f0383f','#ff9b2f','#ffd12e','#5cc45a','#2f8df5','#9a62d8'].map((c,k)=>`<circle cx="540" cy="1080" r="${600-k*34}" stroke="${c}"/>`).join('')}</g>`;
+  top=`<g transform="translate(180 ${gy-60}) scale(.95)">${apple()}</g><g transform="translate(905 ${gy+15}) scale(1)">${duck(t)}</g><path d="M905 960Q925 1080 890 1240" stroke="#fff" stroke-width="5" fill="none"/><g transform="translate(905 ${835+S(t*2)*12})">${balloon(t)}</g>`}
+ const w=s.word,ws=w?1+Math.exp(-t*5)*S(t*14)*.2:1;
+ const dy=i==4?-70:0;
+ root.innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#6cc9f7"/><stop offset="1" stop-color="#e2f7ff"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#93dc6c"/><stop offset="1" stop-color="#55b553"/></linearGradient></defs>
+ <rect width="1080" height="1200" fill="url(#a)"/><g transform="translate(940 180)"><g transform="rotate(${t*9})" stroke="#ffd84d" stroke-width="15" stroke-linecap="round">${[...Array(12)].map((_,k)=>`<path d="M0-118V-148" transform="rotate(${k*30})"/>`).join('')}</g><circle r="92" fill="#ffd84d"/></g>
+ ${cloud(190+t*9,350,1)}${cloud(760+t*6,470,.7)}${i==4?mid:''}
+ <path d="M0 1130Q270 960 560 1100T1080 1040V1920H0Z" fill="#a9e58a"/>${i==1?'':tree(110,1160,.55)+tree(1000,1130,.5)}<path d="M0 1220Q400 1110 1080 1200V1920H0Z" fill="url(#h)"/>
+ ${i==4?'':mid}${flower(70,1330,'#fff',t)}${flower(1010,1300,'#ff9ec2',t)}${flower(930,1500,'#fff',t)}${flower(150,1510,'#ffb46b',t)}
+ <g transform="translate(${x} ${gy}) scale(1.08)">${girl(g)}</g>${top}
+ ${w?`<g transform="translate(420 250) scale(${ws})"><text text-anchor="middle" font-size="142" font-weight="900" fill="${s.col}" stroke="#fff" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${w}</text></g>`:i==0?`<text x="450" y="235" text-anchor="middle" font-size="112" font-weight="900" fill="#ff6f91" stroke="#fff" stroke-width="28" stroke-linejoin="round" paint-order="stroke">ТҮСТЕР</text>`:''}
+ <rect x="70" y="1545" width="940" height="186" rx="54" fill="#fff" opacity=".96"/><text text-anchor="middle" font-size="58" font-weight="700" fill="#46302a"><tspan x="540" y="1620">${s.sub[0]}</tspan><tspan x="540" y="1694">${s.sub[1]}</tspan></text></svg>`}
+</script>

@@ -64,14 +64,23 @@ walk:t=>`<rect width="1080" height="1920" fill="url(#sunset)"/><circle cx="540" 
  ${fig(back(0),390,1080+S(t*3)*3,.215,1,'#ffd9a0',4,.9)}${fig(kid,505,1246-Math.abs(S(t*3))*6,.24,1,'#ffd9a0',3,.9)}${fig(back(1),620,1095-S(t*3)*3,.21,1,'#ffd9a0',4,.9)}${L('M432 1200L482 1266',11).replace('currentColor',DK)}${L('M528 1266L584 1205',11).replace('currentColor',DK)}${fig(scarfBack(),745,1130,.2,1,'#ffd9a0',4,.9)}<path transform="translate(745 1130) scale(.2)" fill="#a88a64" d="M0-236C-70-236-92-176-92-120C-92-60-130 40-130 90Q0 170 130 90C130 40 92-60 92-120C92-176 70-236 0-236Z"/>`};
 function scarfBack(){return `<path d="M0-236C-70-236-92-176-92-120C-92-60-130 40-130 90Q0 170 130 90C130 40 92-60 92-120C92-176 70-236 0-236Z"/><path d="M-60 0C-150 30-168 120-176 420L-150 1300H150L176 420C168 120 150 30 60 0Z"/>`}
 function hug(x,y,s,t,r){let b=S(t*1.2)*.8;return `<g transform="rotate(${b} ${x} ${y+800*s})">${fig(standW(''),x+88*s,y+70*s,s*.97,-1,r,5,.9)}${fig(standM(L('M10 110L190 210L250 330',66)),x-92*s,y,s,1,r,5,.9)}<g transform="translate(${x-92*s} ${y}) scale(${s})" color="${DK}">${L('M186 330L60 300L-64 240',50)}</g></g>`}
-function frame(id,t,o={}){const z=(o.z0??1.03)+(o.zv??.006)*t,sub=o.sub||[],px=o.px??0;
+function frame(id,t,o={}){const z=o.z??1.05,sub=o.sub||[],cl=(v,a,b)=>Math.max(a,Math.min(b,v)),fx=cl(o.fx??540,540/z,1080-540/z),fy=cl(o.fy??900,900/z,1920-1020/z);
  root.innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs><filter id="b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="b6" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
  ${grad('warmwall','#2a170c','#5a3318','#2a170c')}${grad('dim','#15100d','#33231a','#120d0a')}${grad('redwall','#1a0b09','#421a13','#140807')}${grad('coldwall','#0c1116','#1d2a33','#0b0f13')}${grad('dawnwall','#3a2417','#7d5031','#2e1c12')}${grad('table','#3a2415','#150c07')}
  ${grad('night','#0b141c','#1c303c','#2c2a26')}${grad('storm','#120f18','#2b2030','#3a1a18')}${grad('moon','#0a1824','#27475c','#1a2a34')}${grad('dawn','#ffe9bd','#ffc983','#f59f5c')}${grad('gold1','#ffdf9c','#ffc263','#e8923c')}${grad('cold1','#26394a','#5f7f97','#2b3c4a')}${grad('sepia','#d9ab6c','#a8763f','#6d4524')}${grad('sunset','#2b1a3a','#a34a3f','#f59a4e','#ffce7a','#7a3a22')}
  ${glow('gold','#ffc46a',.85)}${glow('amber','#ff9d45',.6)}${glow('blue','#8fd0ff',.7)}${glow('red','#ff4a2a',.45)}${glow('cold','#9cc4e4',.45)}<radialGradient id="vg" cy=".46" r=".75"><stop offset=".45" stop-opacity="0"/><stop offset="1" stop-opacity=".82"/></radialGradient><linearGradient id="bt" x2="0" y2="1"><stop stop-opacity="0"/><stop offset=".5" stop-opacity=".5"/><stop offset="1" stop-opacity=".6"/></linearGradient></defs>
- <g transform="translate(540 900) scale(${z}) translate(${-540+px*t} -900)">${SC[id](t+3)}${dust(t,['leave','alone','regret','argue','cups'].includes(id)?'#cfe0f0':'#ffdca0')}</g>
+ <g transform="translate(540 900) scale(${z}) translate(${-fx} ${-fy})">${SC[id](t+3)}${dust(t,['leave','alone','regret','argue','cups'].includes(id)?'#cfe0f0':'#ffdca0')}</g>
  <rect width="1080" height="1920" fill="url(#vg)"/>${sub.length?`<rect y="1230" width="1080" height="690" fill="url(#bt)"/>`:''}
  ${o.title?`<g text-anchor="middle" font-family="S" fill="#fff1d6" opacity="${o.ta??1}"><g style="filter:drop-shadow(0 4px 16px #000c)" font-size="92"><text x="540" y="330">Бір-бірімізді</text><text x="540" y="446">жоғалтпай тұрып,</text><text x="540" y="566" fill="#ffc96b" font-size="104">бағалай білейік</text></g><path d="M420 630H660" stroke="#ffc96b" stroke-width="4"/></g>`:''}
  <g text-anchor="middle" font-family="S" font-size="62" fill="#fff6e6" opacity="${o.sa??1}" style="filter:drop-shadow(0 3px 10px #000)">${sub.map((l,i)=>`<text x="540" y="${1570+(i-(sub.length-1)/2)*82}">${l.replace(/\*(.+?)\*/g,'<tspan fill="#ffc96b">$1</tspan>')}</text>`).join('')}</g>
  ${o.black?`<rect width="1080" height="1920" opacity="${o.black}"/>`:''}</svg>`}
+let T;const CLOSE={door1:[1,540,860,1.42],sofa:[2,330,1080,1.45],dinner:[2,800,1000,1.45],argue:[2,540,1080,1.35],alone:[1,520,1080,1.35],cups:[2,760,1230,1.5],mother:[2,520,880,1.32],regret:[1,520,930,1.25],call:[2,430,1000,1.3],door2:[1,540,860,1.4],family:[2,480,1080,1.4]};
+function at(k){const x=k/24,n=T.scenes.length;let i=T.scenes.findLastIndex(s=>x>=s.t0-1e-3),s=T.scenes[i],t=x-s.t0,l=s.lines.findLast(l=>t>=l.start-.15),nx=s.lines.find(l=>l.start>t+.15),e=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+ const c=CLOSE[s.id],cs=c?s.lines[c[0]].start-.6:1e9;let o={};
+ if(t>=cs){o={z:c[3]+.012*(t-cs),fx:c[1],fy:c[2]}}else o={z:1.05+.0085*t,fx:540,fy:900+t*4};
+ if(l){let a=e((t-l.start+.15)/.4),end=l.start+l.dur+.75,b=nx&&nx.start-.25<end?e((nx.start-.15-t)/.2):1-e((t-end)/.45);o.sub=l.sub;o.sa=Math.min(a,b)}
+ let bl=Math.max(i?1-e(t/.7):0,1-e((s.dur-t)/.6));if(i==n-1)bl=Math.max(1-e(t/1.2),1-e((s.dur-t)/2));
+ if(s.id=='leave'&&t>T.slam-.02)bl=1;
+ if(s.id=='walk'){o.title=1;o.ta=e((t-s.lines[1].start+.2)/1.2);o.z=1.16-.008*t;o.fy=960;if(l!==s.lines[0])o.sub=[]}
+ o.black=bl;frame(s.id,t,o)}
 </script>

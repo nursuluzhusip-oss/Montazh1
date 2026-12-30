@@ -5,7 +5,8 @@ const S=Math.sin,ol='#5a3426';
 // 16:9 episode. Every scene: k = kind, items [name,x,y,scale]; items pop in at o.pops[k]
 const C3=(a,b,c)=>[[a[0],880,a[1],a[2]],[b[0],1240,b[1],b[2]],[c[0],1600,c[1],c[2]]];
 const SC={
- hi:{k:'hi',x:760,items:[['duck',1130,900,1.05],['frog',1450,900,1]]},
+ cover:{k:'cover',items:[['apple',800,800,1.1],['duck',1030,890,1.1],['ball',1270,800,1.05],['frog',1520,890,1.1],['grape',1760,800,1]]},
+ hi:{k:'hi',x:620,items:[['duck',1130,900,1.05],['frog',1450,900,1]]},
  red:{k:'col',word:'ҚЫЗЫЛ',col:'#f0383f',items:C3(['apple',640,1.15],['berry',640,1.2],['bug',650,1.2])},
  yellow:{k:'col',word:'САРЫ',col:'#ffc21a',items:C3(['duck',735,1],['banana',650,1.15],['sun',640,1.15])},
  blue:{k:'col',word:'КӨК',col:'#2f8df5',items:C3(['ball',640,1.05],['balloon',630,.95],['fly',645,1.15])},
@@ -29,7 +30,7 @@ function girl(o){let {t,m=0,L,R,tilt=0,lx=0,ly=0,sq=0,happy}=o,b=S(t*2.6)*5,bl=(
  const eye=x=>happy?`<path d="M${x-27} -5Q${x}-42 ${x+27}-5" stroke="#3a231c" stroke-width="11" stroke-linecap="round" fill="none"/>`:`<g transform="translate(${x} -8) scale(1 ${bl})"><ellipse rx="29" ry="37" fill="#fff"/><ellipse cx="${lx*8}" cy="${ly*8}" rx="24" ry="31" fill="#55301f"/><ellipse cx="${lx*10}" cy="${ly*10+3}" rx="14" ry="19" fill="#22120d"/><circle cx="${lx*8+8}" cy="${ly*8-13}" r="9" fill="#fff"/><circle cx="${lx*8-8}" cy="${ly*8+12}" r="4.5" fill="#fff"/><path d="M-30-16Q0-54 30-16" stroke="#3a231c" stroke-width="8" stroke-linecap="round" fill="none"/></g>`;
  return `<ellipse cy="6" rx="165" ry="24" fill="#2b7a35" opacity=".35"/><g transform="translate(0 ${sq*30})">
  ${[-52,52].map(x=>`<path d="M${x}-150V-34" stroke="#f3a3b7" stroke-width="74"/><path d="M${x}-54V-26" stroke="#fff" stroke-width="56"/><ellipse cx="${x*1.12}" cy="${-14-sq*30}" rx="52" ry="27" fill="#fffaf0"/>`).join('')}
- <g transform="translate(0 ${b*.5})"><path d="M-98-380Q0-430 98-380L126-150Q0-108-126-150Z" fill="#fff4e4"/><path d="M-72-318H72L88-300L128-146Q0-100-128-146L-88-300Z" fill="#f6b3c4"/><path d="M-62-310L-74-398M62-310L74-398" stroke="#f6b3c4" stroke-width="25"/><circle cx="-60" cy="-306" r="10" fill="#fff"/><circle cx="60" cy="-306" r="10" fill="#fff"/><path d="M0-222C-15-246-44-232-36-208C-30-192-12-182 0-172C12-182 30-192 36-208C44-232 15-246 0-222Z" fill="#ef7f9b"/></g>
+ <g transform="translate(0 ${b*.5})"><path d="M0-450V-370" stroke="#f3bd9a" stroke-width="86"/><path d="M-98-380Q0-430 98-380L126-150Q0-108-126-150Z" fill="#fff4e4"/><path d="M-72-318H72L88-300L128-146Q0-100-128-146L-88-300Z" fill="#f6b3c4"/><path d="M-62-310L-74-398M62-310L74-398" stroke="#f6b3c4" stroke-width="25"/><circle cx="-60" cy="-306" r="10" fill="#fff"/><circle cx="60" cy="-306" r="10" fill="#fff"/><path d="M0-222C-15-246-44-232-36-208C-30-192-12-182 0-172C12-182 30-192 36-208C44-232 15-246 0-222Z" fill="#ef7f9b"/></g>
  <g transform="translate(0 ${-585+b}) rotate(${tilt+S(t*1.7)*1.5} 0 150)">
  <path d="M-214 10C-240-150-130-236 0-236S240-150 214 10C222 80 196 130 160 142H-160C-196 130-222 80-214 10Z" fill="#4a2a20"/>
  <circle cx="-194" cy="24" r="36" fill="#f5bd9b"/><circle cx="194" cy="24" r="36" fill="#f5bd9b"/>
@@ -61,17 +62,19 @@ const RB=['#f0383f','#ff9b2f','#ffd12e','#5cc45a','#2f8df5','#9a62d8'],ground={d
 const note=(x,y,c,s,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${c}" stroke="#fff" stroke-width="7" paint-order="stroke"><path d="M-16 34V-52L50-66V20H36V-34L-2-26V34Z"/><ellipse cx="-20" cy="36" rx="23" ry="17"/><ellipse cx="32" cy="22" rx="23" ry="17"/></g>`;
 const BEAT=60/112; // seconds per beat, same tempo as the music
 function frame(id,t,m=0,o={}){const s=SC[id],sub=o.sub,pops=o.pops||[],wT=t-(o.wt??0),win=o.found!=null&&t>=o.found,W=1920,H=1080;
- let x=s.x??330,gy=905,gs=.98,g={t,m,L:[-168,-205],R:[168,-205]},mid='',top='',fgx='',rot=0,hop=0,sx=1;
+ let x=s.x??330,gy=905,gs=s.k=='dance'?.92:.98,g={t,m,L:[-168,-205],R:[168,-205]},mid='',top='',fgx='',rot=0,hop=0,sx=1;
  const bt=t/BEAT,bp=Math.abs(S(bt*Math.PI/2));
  if(s.k=='hi'||s.k=='bye'){g.R=[228+S(t*8)*28,-505];g.tilt=4;g.happy=s.k=='bye'}
+ if(o.cover){g.L=[-228,-505];g.R=[228,-505];g.happy=1}
  if(s.k=='col'){let n=pops.filter(p=>t>=p).length||1;g.lx=1;g.ly=.1;g.tilt=3;g.R=[215,-330-n*25]}
  if(s.k=='game'){g.L=[-60,-420];g.tilt=-6;g.lx=.4+S(t*2)*.6;g.ly=.3;if(win){g.L=[-228,-505];g.R=[228,-505];g.happy=1;hop=-Math.abs(S((t-o.found)*5))*45*Math.exp(-(t-o.found)*.5)}}
  if(s.k=='bow'){g.L=[-228,-505];g.R=[228,-505];g.happy=S(t*1.3)>0}
- if(s.k=='dance'){let a=S(bt*Math.PI/2),four=Math.floor(bt/4)%2;hop=-bp*46;rot=a*5;g.tilt=-a*9;g.happy=1;if(four){g.L=[-228,-505+a*60];g.R=[228,-505-a*60]}else{g.L=[-235+(a>0?a*150:0),-330-a*150];g.R=[235+(a<0?a*150:0),-330+a*150]}
+ if(s.k=='dance'){let a=S(bt*Math.PI/2),four=Math.floor(bt/4)%2;hop=-bp*46;rot=a*5;g.tilt=-a*9;g.happy=1;const mv=(o.mv||[]).findLast(q=>t>=q[0]-.05)?.[1];
+  if(mv=='clap'){let p=bp*bp;g.L=[-30-p*150,-330-p*60];g.R=[30+p*150,-330-p*60];hop=-bp*20;g.happy=0}else if(mv=='jump'){hop=-bp*78;g.L=[-215,-300-bp*190];g.R=[215,-300-bp*190]}else if(mv=='wave'){g.L=[-215+a*45,-500];g.R=[215+a*45,-500];hop=-bp*18}else if(mv=='spin'){sx=Math.cos(bt*Math.PI/4);sx=(sx<0?-1:1)*Math.max(.12,Math.abs(sx));g.L=[-240,-350];g.R=[240,-350];rot=0;hop=-bp*20}else if(four){g.L=[-228,-505+a*60];g.R=[228,-505-a*60]}else{g.L=[-235+(a>0?a*150:0),-330-a*150];g.R=[235+(a<0?a*150:0),-330+a*150]}
   mid=`<g opacity=".55">${[...Array(12)].map((_,k)=>`<path d="M960 620L${960+2200*Math.cos((k*30+t*14)*Math.PI/180)} ${620+2200*S((k*30+t*14)*Math.PI/180)}L${960+2200*Math.cos((k*30+15+t*14)*Math.PI/180)} ${620+2200*S((k*30+15+t*14)*Math.PI/180)}Z" fill="${RB[k%6]}" opacity=".5"/>`).join('')}</g>`;
   fgx=[...Array(9)].map((_,k)=>{let p=((t*.22+k*.37)%1),nx=110+k*212+S(t*2+k)*26;return `<g opacity="${Math.min(1,p*5,(1-p)*5)}">${note(nx,820-p*760,RB[k%6],1.15,S(t*3+k)*16)}</g>`}).join('')}
  if(s.k=='bow'||s.k=='bye')mid=`<g fill="none" stroke-width="42" opacity=".85">${RB.map((c,k)=>{let r=800-k*42,L=Math.PI*r,p=s.k=='bye'?1:Math.max(0,Math.min(1,(t-(o.arc?.[k]??0))/.7));return p>0?`<path d="M${960-r} 960A${r} ${r} 0 0 1 ${960+r} 960" stroke="${c}" stroke-dasharray="${L*p} ${L*2}"/>`:''}).join('')}</g>`;
- s.items.forEach(([n,ix,iy,sc],k)=>{let z=popS(t-(pops[k]??0));if(z<=0)return;let card=s.k=='col'||s.k=='game',dy=card?S(t*2.2+k)*8:0,r=0;const right=s.k=='game'&&k==s.ask&&win;
+ s.items.forEach(([n,ix,iy,sc],k)=>{let z=popS(t-(pops[k]===undefined?0:pops[k]??99));if(z<=0)return;let card=s.k=='col'||s.k=='game',dy=card?S(t*2.2+k)*8:0,r=0;const right=s.k=='game'&&k==s.ask&&win;
   if(s.k=='dance'){dy=-Math.abs(S((bt+1)*Math.PI/2))*70;r=S(bt*Math.PI/2+k)*12}
   if(s.k=='bow'||s.k=='bye')dy=-Math.abs(S(bt*Math.PI/2+k*.8))*22;
   if(right){dy=-Math.abs(S((t-o.found)*5))*34;top+=`<g transform="translate(${ix} 640) rotate(${t*30})">${[...Array(16)].map((_,j)=>`<path d="M0-200V-${236+(j%2)*20}" transform="rotate(${j*22.5})" stroke="#ffd12e" stroke-width="17" stroke-linecap="round"/>`).join('')}</g>`}
@@ -79,13 +82,17 @@ function frame(id,t,m=0,o={}){const s=SC[id],sub=o.sub,pops=o.pops||[],wT=t-(o.w
   top+=`<g transform="translate(${ix} ${iy+dy}) scale(${sc*z}) rotate(${r+(card&&!ground[n]?S(t*2.6+k)*5:0)})">${IT[n](t)}</g>`});
  const word=s.word||(s.k=='hi'?'ТҮСТЕР':s.k=='dance'?'БИЛЕЙІК!':s.k=='game'?'ТАП!':''),w=word&&wT>=0&&!o.cover?word:'',cx=s.k=='dance'?420:s.k=='hi'?1230:1190;
  root.innerHTML=`<svg width="1920" height="1080" viewBox="0 0 1920 1080"><defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#6cc9f7"/><stop offset="1" stop-color="#e2f7ff"/></linearGradient><linearGradient id="h" x2="0" y2="1"><stop stop-color="#93dc6c"/><stop offset="1" stop-color="#55b553"/></linearGradient></defs>
- <rect width="1920" height="1080" fill="url(#a)"/>${s.k=='dance'?mid:''}<g transform="translate(1755 150)" opacity="${id=='yellow'||id=='orange'||s.k=='dance'?0:1}"><g transform="rotate(${t*9})" stroke="#ffd84d" stroke-width="13" stroke-linecap="round">${[...Array(12)].map((_,k)=>`<path d="M0-100V-126" transform="rotate(${k*30})"/>`).join('')}</g><circle r="78" fill="#ffd84d"/></g>
+ <rect width="1920" height="1080" fill="url(#a)"/>${s.k=='dance'?mid:''}<g transform="translate(1755 150)" opacity="${id=='yellow'||id=='orange'||o.cover||s.k=='dance'?0:1}"><g transform="rotate(${t*9})" stroke="#ffd84d" stroke-width="13" stroke-linecap="round">${[...Array(12)].map((_,k)=>`<path d="M0-100V-126" transform="rotate(${k*30})"/>`).join('')}</g><circle r="78" fill="#ffd84d"/></g>
  ${s.k=='dance'?'':cloud(210+t*7,190,1)+cloud(620+t*5,120,.6)+cloud(1480+t*4,300,.6)}${s.k=='dance'?'':mid}
  <path d="M0 770Q420 620 900 740T1920 690V1080H0Z" fill="#a9e58a"/>${tree(90,800,.62)}${tree(1840,780,.62)}<path d="M0 830Q800 740 1920 820V1080H0Z" fill="url(#h)"/>
  ${flower(60,960,'#fff',t)}${flower(1870,960,'#ff9ec2',t)}${flower(620,900,'#ffb46b',t)}${flower(1780,1010,'#fff',t)}
- ${s.k=='bow'||s.k=='bye'||s.k=='dance'?fgx+top:''}<g transform="translate(${x} ${gy+hop}) rotate(${rot}) scale(${gs})">${girl(g)}</g>${s.k=='bow'||s.k=='bye'||s.k=='dance'?'':top}
+ ${s.k=='bow'||s.k=='bye'||s.k=='dance'?fgx+top:''}<g transform="translate(${x} ${gy+hop}) rotate(${rot}) scale(${gs*sx} ${gs})">${girl(g)}</g>${s.k=='bow'||s.k=='bye'||s.k=='dance'?'':top}
  ${w?`<g transform="translate(${cx} 215) scale(${popS(wT)})"><text text-anchor="middle" font-size="${w.length>9?128:s.k=='dance'?118:150}" font-weight="900" fill="${s.col||'#ff6f91'}" stroke="#fff" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${w}</text></g>`:''}
- ${o.cover?`<g text-anchor="middle" font-weight="900" stroke="#fff" stroke-width="40" stroke-linejoin="round" paint-order="stroke"><text x="960" y="215" font-size="215">${[...'ТҮСТЕРДІ'].map((c,k)=>`<tspan fill="${['#f0383f','#ff9b2f','#ffb700','#3fae4a','#2f8df5','#9a62d8','#ff6f91','#f0383f'][k]}">${c}</tspan>`).join('')}</text></g>`:''}
+ ${o.cover?`<g text-anchor="middle" font-weight="900" stroke="#fff" stroke-width="40" stroke-linejoin="round" paint-order="stroke"><text x="1265" y="250" font-size="212">${[...'ТҮСТЕРДІ'].map((c,k)=>`<tspan fill="${['#f0383f','#ff9b2f','#ffb700','#3fae4a','#2f8df5','#9a62d8','#ff6f91','#f0383f'][k]}">${c}</tspan>`).join('')}</text><text x="1265" y="450" font-size="165" fill="#46302a">үйренеміз!</text></g>`:''}
  ${sub?`<g transform="translate(960 1000) scale(${1+Math.exp(-sub.t*9)*-.12})"><rect x="${-(sub.text.length*17+70)}" y="-54" width="${sub.text.length*34+140}" height="108" rx="54" fill="#fff" opacity=".96"/><text text-anchor="middle" y="20" font-size="58" font-weight="700" fill="#46302a">${sub.text}</text></g>`:''}
  ${o.iris!=null&&o.iris<1?`<path fill="#ff9ec2" fill-rule="evenodd" d="M0 0H1920V1080H0Z M${960-o.iris*1120} 540a${o.iris*1120} ${o.iris*1120} 0 1 0 ${o.iris*2240} 0a${o.iris*1120} ${o.iris*1120} 0 1 0 ${-o.iris*2240} 0Z"/>`:''}</svg>`}
+let T;function at(k){const x=k/30,n=T.scenes.length;let i=T.scenes.findLastIndex(s=>x>=s.t0-1e-3),s=T.scenes[i],t=x-s.t0,l=s.lines.findLast(l=>t>=l.start-.05),ease=v=>v*v*(3-2*v);
+ if(s.id=='dance'&&l&&t>l.start+2.6)l=null;
+ let ir=i?Math.min(1,t/.35):1;ir=Math.min(ir,Math.max(0,i<n-1?(s.dur-t)/.3:(s.dur-t-.1)/.6));
+ frame(s.id,t,Math.min(1,T.env[k]||0),{...s,sub:l&&{text:l.text,t:t-l.start+.05},iris:ease(ir)})}
 </script>

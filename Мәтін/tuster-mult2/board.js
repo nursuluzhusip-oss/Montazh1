@@ -1,0 +1,3 @@
+const{chromium}=require('playwright');(async()=>{let b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/page.html');
+const s=['Сәлем, достар!','Алма, құлпынай, қоңыз!','Балапан, банан, күн!','Доп, шар, көбелек!','Бақа, қияр, жапырақ!','Міне, қызыл алма!','Жарайсың! Сау бол!'];
+for(let i=0;i<7;i++){await p.evaluate(([i,x])=>{frame(i,2.6,.6,{sub:{text:x,t:9},found:1.2});return document.fonts.ready},[i,s[i]]);await p.screenshot({path:process.argv[2]+'/g'+i+'.png'})}await b.close()})()

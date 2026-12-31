@@ -14,7 +14,7 @@ def clean(b):
     return b
 def cover(f):
     from PIL import Image,ImageDraw,ImageFont,ImageFilter
-    i=Image.fromarray(f[:,:,::-1]).convert('RGBA');F='Мәтін/film/PTSerifBold.ttf';sh=Image.new('RGBA',i.size,(0,0,0,0));L=[(330,'Гүлдеген',165,(255,246,230)),(500,'сөмке',165,(255,205,115))]
+    i=Image.fromarray(f[:,:,::-1]).convert('RGBA');F='Мәтін/film/PTSerifBold.ttf';sh=Image.new('RGBA',i.size,(0,0,0,0));L=[(265,'Гүлдеген',150,(255,246,230)),(415,'сөмке',150,(255,205,115))]
     d=ImageDraw.Draw(sh)
     for y,s,z,c in L:d.text((540,y+6),s,font=ImageFont.truetype(F,z),fill=(0,0,0,220),anchor='ms')
     i=Image.alpha_composite(i,sh.filter(ImageFilter.GaussianBlur(12)));d=ImageDraw.Draw(i)

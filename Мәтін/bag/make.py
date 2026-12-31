@@ -3,8 +3,25 @@ import sys,os,subprocess,numpy as np,cv2,soundfile as sf
 from multiprocessing import Pool
 cv2.setNumThreads(1)
 W='.matin/bag/';FPS=30;DUR=15.0;VW,VH=1080,1920;PAD=300
+def clean(b):
+    # brand stamp: inpaint only the light letters; clasp engraving: blend the metal across it
+    b=b.copy();x0,x1,y0,y1=975,1115,982,1034;c=b[y0:y1,x0:x1];g=c.astype(np.float32).min(2);g=g-cv2.GaussianBlur(g,(0,0),14)
+    m=np.zeros(b.shape[:2],np.uint8);m[y0:y1,x0:x1]=cv2.dilate((g>9).astype(np.uint8)*255,np.ones((7,7)));b=cv2.inpaint(b,m,6,cv2.INPAINT_TELEA)
+    n=np.random.default_rng(1).normal(0,5,b.shape[:2]).astype(np.float32);n=cv2.GaussianBlur(n,(0,0),1.1)*2;b=np.where(m[...,None]>0,b+n[...,None],b).clip(0,255).astype(np.uint8)
+    X0,X1=1668,1796;u=np.linspace(0,1,X1-X0)[:,None]
+    for y in range(1223,1244):
+        l=b[y,X0-6:X0].mean(0);r=b[y+1,X1:X1+6].mean(0);k=min(1,(y-1222)/3,(1244-y)/3);b[y,X0:X1]=b[y,X0:X1]*(1-k)+(l*(1-u)+r*u)*k
+    return b
+def cover(f):
+    from PIL import Image,ImageDraw,ImageFont,ImageFilter
+    i=Image.fromarray(f[:,:,::-1]).convert('RGBA');F='Мәтін/film/PTSerifBold.ttf';sh=Image.new('RGBA',i.size,(0,0,0,0));L=[(330,'Гүлдеген',165,(255,246,230)),(500,'сөмке',165,(255,205,115))]
+    d=ImageDraw.Draw(sh)
+    for y,s,z,c in L:d.text((540,y+6),s,font=ImageFont.truetype(F,z),fill=(0,0,0,220),anchor='ms')
+    i=Image.alpha_composite(i,sh.filter(ImageFilter.GaussianBlur(12)));d=ImageDraw.Draw(i)
+    for y,s,z,c in L:d.text((540,y),s,font=ImageFont.truetype(F,z),fill=c,anchor='ms')
+    i.convert('RGB').save('Дайын/somke_обложка.jpg',quality=94)
 def load():
-    b=cv2.imread(W+'big.png').astype(np.float32);m=cv2.imread(W+'mask.png',0).astype(np.float32)/255
+    b=clean(cv2.imread(W+'big.png')).astype(np.float32);m=cv2.imread(W+'mask.png',0).astype(np.float32)/255
     m=np.clip((m-.45)/.5,0,1);cv2.fillPoly(m,[np.array([(200,1060),(1100,980),(2000,1010),(2045,1900),(2085,2325),(1300,2328),(215,2322),(165,2290),(195,1900)],np.int32)],1.);m=cv2.GaussianBlur(cv2.erode(m,np.ones((9,9))),(0,0),1.8)
     solid=(m>.97).astype(np.float32);k=(41,41);f=cv2.blur(b*solid[...,None],k)/(cv2.blur(solid,k)[...,None]+1e-3);b=np.where(solid[...,None]>0,b,f)
     b=np.clip((b/255-.5)*1.0+.485,0,1)*255
@@ -128,5 +145,5 @@ if __name__=='__main__':
         with Pool(4,init) as P:
             for i,f in enumerate(P.imap(frame,range(int(DUR*FPS)),chunksize=2)):
                 p.stdin.write(f.tobytes())
-                if i==int(12*FPS):cv2.imwrite('Дайын/somke_обложка.jpg',f,[1,94])
+                if i==int(12*FPS):cover(f)
         p.stdin.close();print('rc',p.wait())
